@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cricket Match Finder - Real Data</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            max-width: 650px;
+            margin: 20px auto;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #333;
+            text-align: center;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            box-sizing: border-box;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        select {
+            cursor: pointer;
+            background: white;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 10px;
+            font-size: 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .match {
+            margin-top: 15px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 5px solid #667eea;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .match:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .match.live {
+            border-left-color: #e53935;
+            background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+        }
+
+        .match.finished {
+            border-left-color: #43a047;
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+        }
+
+        .match.upcoming {
+            border-left-color: #1e88e5;
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        }
+
+        .match-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .match strong {
+            color: #333;
+            font-size: 18px;
+        }
+
+        .match-info {
+            color: #666;
+            line-height: 1.8;
+            font-size: 14px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-left: 10px;
+        }
+
+        .badge-live {
+            background: #e53935;
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        .badge-upcoming {
+            background: #1e88e5;
+            color: white;
+        }
+
+        .badge-finished {
+            background: #43a047;
+            color: white;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .status.error {
+            background: #ffebee;
+            color: #c62828;
+            border-left: 4px solid #c62828;
+        }
+
+        .status.success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-left: 4px solid #2e7d32;
+        }
+
+        .status.info {
+            background: #e3f2fd;
+            color: #1565c0;
+            border-left: 4px solid #1565c0;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .score-box {
+            background: white;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+
+        .score-line {
+            margin: 5px 0;
+        }
+
+        .team-score {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .example-text {
+            font-size: 12px;
+            color: #999;
+            font-style: italic;
+            margin-top: 5px;
+        }
+
+        .api-status {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #155724;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h2>🏏 Cricket Match Finder</h2>
+        <div class="subtitle">Real-time data from Cricbuzz API</div>
+
+        <div class="api-status">
+            ✓ API Key Active - Ready to Search!
+        </div>
+
+        <div class="input-group">
+            <label for="matchType">📅 Match Type</label>
+            <select id="matchType">
+                <option value="live">Live Matches</option>
+                <option value="recent">Recent Matches</option>
+                <option value="upcoming">Upcoming Matches</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label for="team">🏏 Select Team</label>
+            <select id="team">
+                <option value="">All Teams</option>
+                <optgroup label="Test Playing Nations">
+                    <option value="India">India (IND)</option>
+                    <option value="Australia">Australia (AUS)</option>
+                    <option value="England">England (ENG)</option>
+                    <option value="Pakistan">Pakistan (PAK)</option>
+                    <option value="South Africa">South Africa (SA)</option>
+                    <option value="New Zealand">New Zealand (NZ)</option>
+                    <option value="Sri Lanka">Sri Lanka (SL)</option>
+                    <option value="Bangladesh">Bangladesh (BAN)</option>
+                    <option value="West Indies">West Indies (WI)</option>
+                    <option value="Afghanistan">Afghanistan (AFG)</option>
+                    <option value="Zimbabwe">Zimbabwe (ZIM)</option>
+                    <option value="Ireland">Ireland (IRE)</option>
+                </optgroup>
+                <optgroup label="IPL Teams">
+                    <option value="Mumbai Indians">Mumbai Indians (MI)</option>
+                    <option value="Chennai Super Kings">Chennai Super Kings (CSK)</option>
+                    <option value="Royal Challengers Bangalore">Royal Challengers Bangalore (RCB)</option>
+                    <option value="Kolkata Knight Riders">Kolkata Knight Riders (KKR)</option>
+                    <option value="Delhi Capitals">Delhi Capitals (DC)</option>
+                    <option value="Rajasthan Royals">Rajasthan Royals (RR)</option>
+                    <option value="Punjab Kings">Punjab Kings (PBKS)</option>
+                    <option value="Sunrisers Hyderabad">Sunrisers Hyderabad (SRH)</option>
+                    <option value="Gujarat Titans">Gujarat Titans (GT)</option>
+                    <option value="Lucknow Super Giants">Lucknow Super Giants (LSG)</option>
+                </optgroup>
+                <optgroup label="Big Bash League (BBL)">
+                    <option value="Sydney Thunder">Sydney Thunder</option>
+                    <option value="Melbourne Stars">Melbourne Stars</option>
+                    <option value="Perth Scorchers">Perth Scorchers</option>
+                    <option value="Adelaide Strikers">Adelaide Strikers</option>
+                    <option value="Brisbane Heat">Brisbane Heat</option>
+                    <option value="Hobart Hurricanes">Hobart Hurricanes</option>
+                    <option value="Sydney Sixers">Sydney Sixers</option>
+                    <option value="Melbourne Renegades">Melbourne Renegades</option>
+                </optgroup>
+                <optgroup label="The Hundred (England)">
+                    <option value="Oval Invincibles">Oval Invincibles</option>
+                    <option value="London Spirit">London Spirit</option>
+                    <option value="Manchester Originals">Manchester Originals</option>
+                    <option value="Northern Superchargers">Northern Superchargers</option>
+                    <option value="Birmingham Phoenix">Birmingham Phoenix</option>
+                    <option value="Trent Rockets">Trent Rockets</option>
+                    <option value="Welsh Fire">Welsh Fire</option>
+                    <option value="Southern Brave">Southern Brave</option>
+                </optgroup>
+                <optgroup label="Pakistan Super League (PSL)">
+                    <option value="Karachi Kings">Karachi Kings</option>
+                    <option value="Lahore Qalandars">Lahore Qalandars</option>
+                    <option value="Islamabad United">Islamabad United</option>
+                    <option value="Peshawar Zalmi">Peshawar Zalmi</option>
+                    <option value="Multan Sultans">Multan Sultans</option>
+                    <option value="Quetta Gladiators">Quetta Gladiators</option>
+                </optgroup>
+                <optgroup label="Caribbean Premier League (CPL)">
+                    <option value="Jamaica Tallawahs">Jamaica Tallawahs</option>
+                    <option value="Trinbago Knight Riders">Trinbago Knight Riders</option>
+                    <option value="Barbados Royals">Barbados Royals</option>
+                    <option value="Guyana Amazon Warriors">Guyana Amazon Warriors</option>
+                    <option value="St Lucia Kings">St Lucia Kings</option>
+                    <option value="Saint Kitts and Nevis Patriots">Saint Kitts and Nevis Patriots</option>
+                </optgroup>
+                <optgroup label="Other Teams">
+                    <option value="Scotland">Scotland</option>
+                    <option value="Netherlands">Netherlands</option>
+                    <option value="UAE">United Arab Emirates (UAE)</option>
+                    <option value="Oman">Oman</option>
+                    <option value="Namibia">Namibia</option>
+                    <option value="Papua New Guinea">Papua New Guinea</option>
+                    <option value="Nepal">Nepal</option>
+                    <option value="USA">United States of America (USA)</option>
+                    <option value="Canada">Canada</option>
+                </optgroup>
+            </select>
+            <div class="example-text">Select any team or leave as "All Teams" to see everything</div>
+        </div>
+
+        <button onclick="searchMatches()">🔍 Search Real Cricket Matches</button>
+
+        <div id="results"></div>
+    </div>
+
+    <script>
+        // Your API key is embedded here
+        const RAPIDAPI_KEY = 'cd2a884b57mshe824ffd362d2d9bp196f9djsn032841e9aa09';
+        const RAPIDAPI_HOST = 'cricbuzz-cricket.p.rapidapi.com';
+
+        // Team name mappings (including abbreviations and variations)
+        const teamMappings = {
+            'ind': 'india',
+            'aus': 'australia',
+            'eng': 'england',
+            'pak': 'pakistan',
+            'sa': 'south africa',
+            'rsa': 'south africa',
+            'nz': 'new zealand',
+            'sl': 'sri lanka',
+            'ban': 'bangladesh',
+            'wi': 'west indies',
+            'windies': 'west indies',
+            'afg': 'afghanistan',
+            'zim': 'zimbabwe',
+            'ire': 'ireland',
+            'mi': 'mumbai indians',
+            'csk': 'chennai super kings',
+            'rcb': 'royal challengers bangalore',
+            'kkr': 'kolkata knight riders',
+            'dc': 'delhi capitals',
+            'rr': 'rajasthan royals',
+            'pbks': 'punjab kings',
+            'srh': 'sunrisers hyderabad',
+            'gt': 'gujarat titans',
+            'lsg': 'lucknow super giants',
+            'sco': 'scotland',
+            'ned': 'netherlands',
+            'uae': 'united arab emirates',
+            'usa': 'united states',
+            'png': 'papua new guinea'
+        };
+
+        async function searchMatches() {
+            const matchType = document.getElementById('matchType').value;
+            const teamSelect = document.getElementById('team').value;
+            const results = document.getElementById('results');
+
+            // Show loading
+            results.innerHTML = `
+    <div class="loading">
+      <div class="spinner"></div>
+      <div style="color: #667eea; font-weight: bold;">Fetching real cricket data from Cricbuzz...</div>
+    </div>
+  `;
+
+            try {
+                let endpoint = '';
+
+                // Determine which endpoint to use based on match type
+                if (matchType === 'live') {
+                    endpoint = `https://${RAPIDAPI_HOST}/matches/v1/live`;
+                } else if (matchType === 'recent') {
+                    endpoint = `https://${RAPIDAPI_HOST}/matches/v1/recent`;
+                } else {
+                    endpoint = `https://${RAPIDAPI_HOST}/matches/v1/upcoming`;
+                }
+
+                const response = await fetch(endpoint, {
+                    method: 'GET',
+                    headers: {
+                        'X-RapidAPI-Key': RAPIDAPI_KEY,
+                        'X-RapidAPI-Host': RAPIDAPI_HOST
+                    }
+                });
+
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        throw new Error('API authentication failed. Please check the API key.');
+                    } else if (response.status === 429) {
+                        throw new Error('Rate limit exceeded. You\'ve used all 100 free requests today. Try again tomorrow.');
+                    } else {
+                        throw new Error(`API Error: ${response.status} - ${response.statusText}`);
+                    }
+                }
+
+                const data = await response.json();
+                console.log('API Response:', data); // For debugging
+
+                // Parse the response
+                let allMatches = [];
+
+                if (data.typeMatches && Array.isArray(data.typeMatches)) {
+                    data.typeMatches.forEach(typeMatch => {
+                        if (typeMatch.seriesMatches && Array.isArray(typeMatch.seriesMatches)) {
+                            typeMatch.seriesMatches.forEach(seriesMatch => {
+                                if (seriesMatch.seriesAdWrapper) {
+                                    const matches = seriesMatch.seriesAdWrapper.matches || [];
+                                    matches.forEach(matchItem => {
+                                        if (matchItem.matchInfo) {
+                                            allMatches.push(matchItem.matchInfo);
+                                        }
+                                    });
+                                }
+                            });
+                        }
+                    });
+                }
+
+                // Filter by team if specified
+                if (teamSelect) {
+                    const teamFilter = teamSelect.toLowerCase();
+                    allMatches = allMatches.filter(match => {
+                        const team1 = (match.team1?.teamName || '').toLowerCase();
+                        const team2 = (match.team2?.teamName || '').toLowerCase();
+                        const team1Short = (match.team1?.teamSName || '').toLowerCase();
+                        const team2Short = (match.team2?.teamSName || '').toLowerCase();
+
+                        return team1.includes(teamFilter) ||
+                            team2.includes(teamFilter) ||
+                            team1Short.includes(teamFilter) ||
+                            team2Short.includes(teamFilter);
+                    });
+                }
+
+                // Display results
+                results.innerHTML = "";
+
+                if (allMatches.length === 0) {
+                    let message = `No ${matchType} matches found`;
+                    if (teamSelect) {
+                        message += ` for "${teamSelect}"`;
+                    }
+                    message += '.<br><br>This could mean:<br>• No matches are scheduled right now for this team<br>• Try a different match type (Live/Recent/Upcoming)<br>• Try selecting "All Teams" to see all matches';
+
+                    results.innerHTML = `<div class="status info">${message}</div>`;
+                    return;
+                }
+
+                // Display each match
+                allMatches.forEach(match => {
+                    const team1 = match.team1?.teamName || match.team1?.teamSName || 'Team 1';
+                    const team2 = match.team2?.teamName || match.team2?.teamSName || 'Team 2';
+                    const venue = match.venueInfo?.ground || 'Venue TBD';
+                    const city = match.venueInfo?.city || '';
+                    const country = match.venueInfo?.country || '';
+                    const matchFormat = match.matchFormat || 'Cricket';
+                    const status = match.status || 'Scheduled';
+                    const state = match.state || '';
+                    const seriesName = match.seriesName || '';
+
+                    // Determine match state
+                    let matchClass = 'match';
+                    let badge = '';
+
+                    if (state === 'In Progress' || matchType === 'live') {
+                        matchClass = 'match live';
+                        badge = '<span class="badge badge-live">● LIVE</span>';
+                    } else if (state === 'Complete' || matchType === 'recent') {
+                        matchClass = 'match finished';
+                        badge = '<span class="badge badge-finished">✓ FINISHED</span>';
+                    } else {
+                        matchClass = 'match upcoming';
+                        badge = '<span class="badge badge-upcoming">UPCOMING</span>';
+                    }
+
+                    // Format date
+                    let dateStr = 'Date TBD';
+                    if (match.startDate) {
+                        const timestamp = parseInt(match.startDate);
+                        const date = new Date(timestamp);
+                        dateStr = date.toLocaleString('en-US', {
+                            weekday: 'short',
+                            month: 'short',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            timeZoneName: 'short'
+                        });
+                    }
+
+                    // Get score information if available
+                    let scoreHTML = '';
+                    if (match.matchScore) {
+                        const team1Score = match.matchScore.team1Score;
+                        const team2Score = match.matchScore.team2Score;
+
+                        if (team1Score || team2Score) {
+                            scoreHTML = '<div class="score-box">';
+
+                            if (team1Score) {
+                                const inngs1 = team1Score.inngs1;
+                                if (inngs1) {
+                                    scoreHTML += `<div class="score-line"><span class="team-score">${team1}:</span> ${inngs1.runs || 0}/${inngs1.wickets || 0}`;
+                                    if (inngs1.overs) scoreHTML += ` (${inngs1.overs} ov)`;
+                                    scoreHTML += '</div>';
+                                }
+                            }
+
+                            if (team2Score) {
+                                const inngs1 = team2Score.inngs1;
+                                if (inngs1) {
+                                    scoreHTML += `<div class="score-line"><span class="team-score">${team2}:</span> ${inngs1.runs || 0}/${inngs1.wickets || 0}`;
+                                    if (inngs1.overs) scoreHTML += ` (${inngs1.overs} ov)`;
+                                    scoreHTML += '</div>';
+                                }
+                            }
+
+                            scoreHTML += '</div>';
+                        }
+                    }
+
+                    // Build venue string
+                    let fullVenue = venue;
+                    if (city) fullVenue = `${venue}, ${city}`;
+                    if (country && !fullVenue.includes(country)) fullVenue += `, ${country}`;
+
+                    results.innerHTML += `
+        <div class="${matchClass}">
+          <div class="match-header">
+            <strong>${team1} vs ${team2}</strong>
+            ${badge}
+          </div>
+          ${seriesName ? `<div style="color: #999; font-size: 13px; margin-bottom: 8px;">🏆 ${seriesName}</div>` : ''}
+          <div class="match-info">
+            📍 <strong>Venue:</strong> ${fullVenue}<br>
+            📅 <strong>Date:</strong> ${dateStr}<br>
+            🏏 <strong>Format:</strong> ${matchFormat}<br>
+            📊 <strong>Status:</strong> ${status}
+          </div>
+          ${scoreHTML}
+        </div>
+      `;
+                });
+
+                results.innerHTML += `
+      <div class="status success">
+        <strong>✓ Found ${allMatches.length} real ${matchType} match(es)</strong>
+        ${teamSelect ? `<br>Filtered by: ${teamSelect}` : ''}
+        <br><br>
+        <small>🏏 Data provided by Cricbuzz via RapidAPI</small>
+      </div>
+    `;
+
+            } catch (error) {
+                console.error("Error:", error);
+                results.innerHTML = `
+      <div class="status error">
+        <strong>⚠️ Error Loading Matches</strong><br><br>
+        ${error.message}<br><br>
+        <strong>Troubleshooting:</strong><br>
+        • Check your internet connection<br>
+        • Verify you haven't exceeded 100 requests today<br>
+        • The API service might be temporarily down<br>
+        • Try again in a few moments
+      </div>
+    `;
+            }
+        }
+
+        // Allow search on Enter key
+        document.addEventListener('DOMContentLoaded', function () {
+            // Optionally auto-load all matches on page load
+            // searchMatches();
+        });
+    </script>
+    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! MADE BY JAHAN THE KING !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+</body>
+
+</html>
